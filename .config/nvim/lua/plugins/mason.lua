@@ -39,7 +39,7 @@ return {
                     set("n", "<space>wr", "<cmd>lua vim.lsp.buf.remove_workspace_folder()<CR>", { buffer = true })
                     set("n", "<space>wl", "<cmd>lua print(vim.inspect(vim.lsp.buf.list_workspace_folders()))<CR>", { buffer = true })
                     set("n", "<space>D", "<cmd>lua vim.lsp.buf.type_definition()<CR>", { buffer = true })
-                    set("n", "<space>rn", "<cmd>lua vim.lsp.buf.rename()<CR>", { buffer = true })
+                    -- set("n", "<space>rn", "<cmd>lua vim.lsp.buf.rename()<CR>", { buffer = true })
                     set("n", "<space>ca", "<cmd>lua vim.lsp.buf.code_action()<CR>", { buffer = true })
                     set("n", "gr", "<cmd>lua vim.lsp.buf.references()<CR>", { buffer = true })
                     set("n", "<space>e", "<cmd>lua vim.lsp.diagnostic.show_line_diagnostics()<CR>", { buffer = true })
@@ -126,6 +126,21 @@ return {
                             globals = { "vim" }
                         }
                     }
+                }
+            })
+
+            local capabilities = vim.lsp.protocol.make_client_capabilities()
+            if capabilities.textDocument then
+                -- arduino-language-server の panic (not implemented) を防ぐためシンボル取得を無効化
+                capabilities.textDocument.documentSymbol = nil
+            end
+
+            vim.lsp.config("arduino_language_server", {
+                cmd = {
+                    'arduino-language-server',
+                    '-cli', '/usr/bin/arduino-cli',
+                    '-clangd', '/usr/lib/llvm19/bin/clangd',
+                    '-cli-config', vim.fn.expand('~/.arduino15/arduino-cli.yaml'),
                 }
             })
         end
